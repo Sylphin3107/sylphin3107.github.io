@@ -1,0 +1,569 @@
+/* =========================================================
+   Reset & Base
+   ========================================================= */
+html, body, div, span, h1, h2, h3, h4, h5, h6, p, a, em, img, strong, ul, li, main, section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+main, section {
+  display: block;
+}
+
+ol, ul {
+  list-style: none;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --background-height: 100vh;
+  --site-language-alignment: left;
+  --site-language-direction: ltr;
+  --site-language-flex-alignment: flex-start;
+  --site-language-indent-left: 1;
+  --site-language-indent-right: 0;
+  --site-language-margin-left: 0;
+  --site-language-margin-right: auto;
+  --viewport-height: 100vh;
+}
+
+html {
+  font-size: 16pt;
+}
+
+body {
+  -webkit-text-size-adjust: none;
+  line-height: 1.0;
+  min-height: var(--viewport-height);
+  min-width: 320px;
+  overflow-x: hidden;
+  word-wrap: break-word;
+  background-color: #D094EA;
+}
+
+/* Animated Diagonal Rain + Gradient Background */
+body::before {
+  background-attachment: scroll;
+  content: '';
+  display: block;
+  height: var(--background-height);
+  left: 0;
+  pointer-events: none;
+  position: fixed;
+  top: 0;
+  transform: scale(1);
+  width: 100vw;
+  z-index: 0;
+  background-image: url('../images/rain.svg'), linear-gradient(0deg, #D094EA 0%, #EB94CF 80%);
+  background-size: cover, auto;
+  background-position: center, 0% 0%;
+  background-repeat: no-repeat, repeat;
+}
+
+/* Initial Pink Curtain Fade-Out */
+body::after {
+  background-color: #FBD3E9;
+  content: '';
+  display: block;
+  pointer-events: none;
+  position: fixed;
+  transform: scale(1);
+  z-index: 1;
+  height: 100%;
+  left: 0;
+  opacity: 0;
+  top: 0;
+  transition: opacity 3s ease-in-out 0s, visibility 3s 0s;
+  visibility: hidden;
+  width: 100%;
+}
+
+body.is-loading::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+strong {
+  color: inherit;
+  font-weight: bolder;
+}
+
+em {
+  font-style: italic;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  transition: color 0.25s ease;
+}
+
+/* =========================================================
+   Layout Wrapper & Main Card
+   ========================================================= */
+.site-wrapper {
+  -webkit-overflow-scrolling: touch;
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--viewport-height);
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  padding: 1.5rem;
+}
+
+.site-main {
+  --alignment: var(--site-language-alignment);
+  --flex-alignment: var(--site-language-flex-alignment);
+  --indent-left: var(--site-language-indent-left);
+  --indent-right: var(--site-language-indent-right);
+  --margin-left: var(--site-language-margin-left);
+  --margin-right: var(--site-language-margin-right);
+  --border-radius-tl: 3rem;
+  --border-radius-tr: 3rem;
+  --border-radius-br: 3rem;
+  --border-radius-bl: 3rem;
+  align-items: center;
+  display: flex;
+  flex-grow: 0;
+  flex-shrink: 0;
+  justify-content: center;
+  max-width: 100%;
+  position: relative;
+  text-align: var(--alignment);
+  z-index: 1;
+  background-color: #3C414D;
+  box-shadow: 0rem 1.75rem 3.125rem 0.25rem rgba(97, 35, 53, 0.388);
+  border-radius: var(--border-radius-tl) var(--border-radius-tr) var(--border-radius-br) var(--border-radius-bl);
+  transition: opacity 1.375s ease-in-out 0.25s;
+}
+
+.site-main > .inner {
+  --padding-horizontal: 3rem;
+  --padding-vertical: 2.5rem;
+  --spacing: 1.5rem;
+  --width: 30rem;
+  border-radius: var(--border-radius-tl) var(--border-radius-tr) var(--border-radius-br) var(--border-radius-bl);
+  max-width: 100%;
+  position: relative;
+  width: var(--width);
+  z-index: 1;
+  padding: var(--padding-vertical) var(--padding-horizontal);
+}
+
+.site-main > .inner > * {
+  margin-top: var(--spacing);
+  margin-bottom: var(--spacing);
+}
+
+.site-main > .inner > :first-child {
+  margin-top: 0 !important;
+}
+
+.site-main > .inner > :last-child {
+  margin-bottom: 0 !important;
+}
+
+.site-main > .inner > .full {
+  margin-left: calc(var(--padding-horizontal) * -1);
+  max-width: calc(100% + calc(var(--padding-horizontal) * 2) + 0.4725px);
+  width: calc(100% + calc(var(--padding-horizontal) * 2) + 0.4725px);
+}
+
+.site-main > .inner > .full:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  margin-top: calc(var(--padding-vertical) * -1) !important;
+}
+
+.site-main > .inner > .full:last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  margin-bottom: calc(var(--padding-vertical) * -1) !important;
+}
+
+body.is-loading .site-main {
+  opacity: 0;
+}
+
+body.is-instant .site-main,
+body.is-instant .site-main > .inner > * {
+  transition: none !important;
+}
+
+body.is-instant::after {
+  display: none !important;
+  transition: none !important;
+}
+
+/* =========================================================
+   Top Card Container (#container02) with Triangulated Mesh
+   ========================================================= */
+.container-component {
+  position: relative;
+}
+
+.container-component > .wrapper {
+  vertical-align: top;
+  position: relative;
+  max-width: 100%;
+  border-radius: inherit;
+}
+
+.container-component > .wrapper > .inner {
+  vertical-align: top;
+  position: relative;
+  max-width: 100%;
+  border-radius: inherit;
+  text-align: var(--alignment);
+}
+
+.container-component.full:first-child > .wrapper,
+.container-component.full:first-child > .wrapper > .inner {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.container-component.full:last-child > .wrapper,
+.container-component.full:last-child > .wrapper > .inner {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+.container-component.instance-2 {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background-color: #424752;
+  background-image: url('../images/mesh.svg');
+  background-size: 1536px;
+  background-position: center;
+  background-repeat: repeat;
+}
+
+.container-component.instance-2:not(:first-child) {
+  margin-top: 2.5rem !important;
+}
+
+.container-component.instance-2:not(:last-child) {
+  margin-bottom: 2.5rem !important;
+}
+
+.container-component.instance-2 > .wrapper {
+  max-width: var(--width);
+  width: 100%;
+}
+
+.container-component.instance-2 > .wrapper > .inner {
+  --gutters: 2rem;
+  --padding-vertical: 3.5rem;
+  padding: var(--padding-vertical) var(--padding-horizontal);
+}
+
+.container-component.instance-2.default > .wrapper > .inner > * {
+  margin-bottom: var(--spacing);
+  margin-top: var(--spacing);
+}
+
+.container-component.instance-2.default > .wrapper > .inner > *:first-child {
+  margin-top: 0 !important;
+}
+
+.container-component.instance-2.default > .wrapper > .inner > *:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* =========================================================
+   Avatar (#image05)
+   ========================================================= */
+.image-component {
+  display: block;
+  line-height: 0;
+  max-width: 100%;
+  position: relative;
+}
+
+.image-component > .frame {
+  -webkit-backface-visibility: hidden;
+  -webkit-transform: translate3d(0, 0, 0);
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  vertical-align: top;
+  width: 100%;
+}
+
+.image-component > .frame > img {
+  border-radius: 0 !important;
+  max-width: 100%;
+  vertical-align: top;
+  width: inherit;
+}
+
+.image-component.instance-5:not(:first-child) {
+  margin-top: 2rem !important;
+}
+
+.image-component.instance-5:not(:last-child) {
+  margin-bottom: 2rem !important;
+}
+
+.image-component.instance-5 > .frame {
+  width: 7.5rem;
+  border-radius: 100%;
+  border-color: #FBD3E9;
+  border-style: solid;
+  border-width: 6px;
+  box-shadow: 0rem 1.75rem 2rem 0rem rgba(64, 64, 64, 0.122);
+  transition: none;
+}
+
+.image-component.instance-5 > .frame > img {
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition: none;
+}
+
+/* =========================================================
+   Typography (#text45 Name & #text46 Bio)
+   ========================================================= */
+.text-component {
+  direction: var(--site-language-direction);
+  position: relative;
+}
+
+.text-component span.p {
+  display: block;
+  position: relative;
+}
+
+.text-component strong,
+.text-component a {
+  -webkit-text-fill-color: currentcolor;
+}
+
+.text-component.instance-45 {
+  color: #FBD3E9;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: -0.075rem;
+  width: 100%;
+  font-size: 3.625em;
+  line-height: 1.125;
+  font-weight: 600;
+}
+
+.text-component.instance-45 a {
+  text-decoration: none;
+}
+
+.text-component.instance-45 a:hover {
+  text-decoration: underline;
+}
+
+.text-component.instance-45 span.p:nth-child(n + 2) {
+  margin-top: 1rem;
+}
+
+.text-component.instance-46 {
+  color: #FBD3E9;
+  font-family: 'Inter', sans-serif;
+  font-size: 1em;
+  line-height: 2;
+  font-weight: 500;
+}
+
+.text-component.instance-46 a {
+  text-decoration: underline;
+}
+
+.text-component.instance-46 a:hover {
+  color: #FFE2BF;
+}
+
+.text-component.instance-46 span.p:nth-child(n + 2) {
+  margin-top: 1rem;
+}
+
+/* =========================================================
+   Social Icons (#icons07)
+   ========================================================= */
+.icons-component {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--flex-alignment);
+  letter-spacing: 0;
+  padding: 0;
+}
+
+.icons-component > li {
+  position: relative;
+  z-index: 1;
+}
+
+.icons-component > li > a {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.icons-component > li > a > svg {
+  display: block;
+  pointer-events: none;
+  position: relative;
+}
+
+.icons-component.instance-7 {
+  font-size: 1.375em;
+  gap: 1.25rem;
+}
+
+.icons-component.instance-7 > li > a {
+  border-radius: 100%;
+  height: 2em;
+  width: 2em;
+  background-color: rgba(255, 255, 255, 0.11);
+  transition: transform 0.25s ease, color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.icons-component.instance-7 > li > a > svg {
+  height: 60%;
+  width: 60%;
+  fill: #FBD3E9;
+  transition: fill 0.25s ease;
+}
+
+.icons-component.instance-7 > li > a:hover {
+  background-color: rgba(255, 255, 255, 0.259) !important;
+  transform: scale(1.1475);
+}
+
+/* =========================================================
+   Responsive Breakpoints (1:1 Match)
+   ========================================================= */
+@media (max-width: 1680px) {
+  html {
+    font-size: 12pt;
+  }
+}
+
+@media (max-width: 1280px) {
+  html {
+    font-size: 12pt;
+  }
+}
+
+@media (max-width: 980px) {
+  html {
+    font-size: 10pt;
+  }
+}
+
+@media (max-width: 736px) {
+  html {
+    font-size: 11pt;
+  }
+
+  .site-wrapper {
+    padding: 1.75rem;
+  }
+
+  .site-main > .inner {
+    --padding-horizontal: 2.5rem;
+    --padding-vertical: 2.5rem;
+    --spacing: 1.5rem;
+  }
+
+  .container-component.instance-2:not(:first-child) {
+    margin-top: 2.5rem !important;
+  }
+
+  .container-component.instance-2:not(:last-child) {
+    margin-bottom: 2.5rem !important;
+  }
+
+  .container-component.instance-2 > .wrapper > .inner {
+    --gutters: 2rem;
+    --padding-vertical: 3rem;
+  }
+
+  .image-component.instance-5:not(:first-child) {
+    margin-top: 1.5rem !important;
+  }
+
+  .image-component.instance-5:not(:last-child) {
+    margin-bottom: 1.5rem !important;
+  }
+
+  .image-component.instance-5 > .frame {
+    width: 7.5rem;
+  }
+
+  .text-component.instance-45 {
+    letter-spacing: -0.065625rem;
+    width: 100%;
+    font-size: 2.875em;
+    line-height: 1.125;
+  }
+
+  .text-component.instance-46 {
+    letter-spacing: 0rem;
+    width: 100%;
+    font-size: 1em;
+    line-height: 2;
+  }
+
+  .icons-component.instance-7 {
+    font-size: 1.375em;
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-wrapper {
+    padding: 0.75rem;
+  }
+
+  .site-main > .inner {
+    --spacing: 1.3125rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-wrapper {
+    padding: 0.5rem;
+  }
+
+  .site-main > .inner {
+    --padding-horizontal: 1.875rem;
+    --padding-vertical: 1.875rem;
+    --spacing: 1.125rem;
+  }
+
+  .container-component.instance-2 > .wrapper > .inner {
+    --gutters: 1.5rem;
+    --padding-vertical: 2.25rem;
+  }
+
+  .text-component.instance-45 {
+    font-size: 2.875em;
+  }
+
+  .text-component.instance-46 {
+    font-size: 1em;
+  }
+
+  .icons-component.instance-7 {
+    gap: 0.9375rem;
+  }
+}

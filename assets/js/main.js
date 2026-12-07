@@ -1,0 +1,130 @@
+(function () {
+  'use strict';
+
+  var $body = document.body;
+
+  // Mobile dynamic viewport height support (matches original Carrd behavior)
+  function setupViewportHeight() {
+    var ua = navigator.userAgent;
+    var isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+    if (!isMobile) return;
+
+    if (CSS && CSS.supports && CSS.supports('height', '100svh')) {
+      document.documentElement.style.setProperty('--viewport-height', '100svh');
+      document.documentElement.style.setProperty('--background-height', '100lvh');
+    } else {
+      var update = function () {
+        document.documentElement.style.setProperty('--viewport-height', window.innerHeight + 'px');
+        document.documentElement.style.setProperty('--background-height', (window.innerHeight + 250) + 'px');
+      };
+      window.addEventListener('load', update);
+      window.addEventListener('orientationchange', function () {
+        setTimeout(update, 0);
+      });
+      update();
+    }
+  }
+
+  // Exact entrance animation definitions matching sylphin3107.uwu.ai
+  var effects = {
+    'zoom-out': {
+      transition: function (speed, delay) {
+        return 'opacity ' + speed + 's ease' + (delay ? ' ' + delay + 's' : '') +
+               ', transform ' + speed + 's ease' + (delay ? ' ' + delay + 's' : '');
+      },
+      rewind: function (el, intensity) {
+        el.style.opacity = '0';
+        el.style.transform = 'scale(' + (1 + 0.05 * intensity) + ')';
+      },
+      play: function (el) {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      }
+    },
+    'fade-right': {
+      transition: function (speed, delay) {
+        return 'opacity ' + speed + 's ease' + (delay ? ' ' + delay + 's' : '') +
+               ', transform ' + speed + 's ease' + (delay ? ' ' + delay + 's' : '');
+      },
+      rewind: function (el, intensity) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(' + (-1.5 * intensity) + 'rem)';
+      },
+      play: function (el) {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      }
+    }
+  };
+
+  var animations = [
+    { selector: '.image-component.instance-5', style: 'zoom-out', speed: 1250, intensity: 7, delay: 125 },
+    { selector: '.text-component.instance-45', style: 'fade-right', speed: 1000, intensity: 5, delay: 125 },
+    { selector: '.text-component.instance-46', style: 'fade-right', speed: 1000, intensity: 5, delay: 250 },
+    { selector: '.icons-component.instance-7', style: 'fade-right', speed: 1000, intensity: 5, delay: 250, stagger: 125, staggerSelector: ':scope > li' }
+  ];
+
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function initAnimations() {
+    if (prefersReducedMotion) return;
+
+    var queued = [];
+
+    animations.forEach(function (cfg) {
+      var container = document.querySelector(cfg.selector);
+      if (!container) return;
+
+      var effect = effects[cfg.style];
+      var normIntensity = ((cfg.intensity / 10) * 1.75) + 0.25;
+      var targets = cfg.staggerSelector ? Array.prototype.slice.call(container.querySelectorAll(cfg.staggerSelector)) : [container];
+
+      targets.forEach(function (el, idx) {
+        effect.rewind(el, normIntensity);
+        queued.push({
+          el: el,
+          effect: effect,
+          speedSec: cfg.speed / 1000,
+          delaySec: (cfg.delay + (cfg.stagger ? idx * cfg.stagger : 0)) / 1000,
+          totalMs: cfg.speed + cfg.delay + (cfg.stagger ? idx * cfg.stagger : 0)
+        });
+      });
+    });
+
+    function playAll() {
+      // Trigger layout reflow before applying transitions
+      void document.body.offsetHeight;
+      queued.forEach(function (item) {
+        var origTransition = item.el.style.transition;
+        item.el.style.setProperty('backface-visibility', 'hidden');
+        item.el.style.transition = item.effect.transition(item.speedSec, item.delaySec);
+        item.effect.play(item.el);
+        setTimeout(function () {
+          item.el.style.removeProperty('backface-visibility');
+          item.el.style.transition = origTransition;
+        }, item.totalMs * 2);
+      });
+    }
+
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        $body.classList.remove('is-loading');
+        $body.classList.add('is-playing');
+        playAll();
+        setTimeout(function () {
+          $body.classList.remove('is-playing');
+          $body.classList.add('is-ready');
+        }, 3000);
+      }, 100);
+    });
+  }
+
+  setupViewportHeight();
+
+  if (prefersReducedMotion) {
+    $body.classList.remove('is-loading');
+    $body.classList.add('is-ready');
+  } else {
+    initAnimations();
+  }
+})();
