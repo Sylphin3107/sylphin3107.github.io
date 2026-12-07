@@ -130,6 +130,98 @@
     }
   }
 
+  // Background Music (trucxinh.mp3) with auto-loop & browser autoplay unlock
+  function setupBackgroundMusic() {
+    var audio = document.getElementById('bgm-audio');
+    var toggleBtn = document.getElementById('bgm-toggle');
+    if (!audio || !toggleBtn) return;
+
+    audio.loop = true;
+    audio.volume = 0.6;
+
+    var userPaused = false;
+    var unlockBound = false;
+
+    function updateUI() {
+      var playing = !audio.paused && !audio.ended;
+      toggleBtn.classList.toggle('is-playing', playing);
+      toggleBtn.classList.toggle('is-waiting', !playing && !userPaused);
+      toggleBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      toggleBtn.setAttribute('title', playing ? 'Tắt nhạc nền' : 'Bật nhạc nền');
+    }
+
+    function removeUnlockListeners() {
+      if (!unlockBound) return;
+      unlockBound = false;
+      document.removeEventListener('pointerdown', unlockOnInteract, true);
+      document.removeEventListener('keydown', unlockOnInteract, true);
+      document.removeEventListener('touchstart', unlockOnInteract, true);
+    }
+
+    function unlockOnInteract(ev) {
+      if (userPaused) {
+        removeUnlockListeners();
+        return;
+      }
+      if (ev && ev.target && toggleBtn.contains(ev.target)) {
+        return;
+      }
+      tryPlay(true);
+    }
+
+    function bindUnlockListeners() {
+      if (unlockBound) return;
+      unlockBound = true;
+      document.addEventListener('pointerdown', unlockOnInteract, { capture: true, passive: true });
+      document.addEventListener('keydown', unlockOnInteract, { capture: true, passive: true });
+      document.addEventListener('touchstart', unlockOnInteract, { capture: true, passive: true });
+    }
+
+    function tryPlay(fromInteraction) {
+      var playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(function () {
+          userPaused = false;
+          removeUnlockListeners();
+          updateUI();
+        }).catch(function () {
+          if (!fromInteraction) {
+            bindUnlockListeners();
+          }
+          updateUI();
+        });
+      } else {
+        updateUI();
+      }
+    }
+
+    toggleBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (audio.paused) {
+        userPaused = false;
+        tryPlay(true);
+      } else {
+        userPaused = true;
+        removeUnlockListeners();
+        audio.pause();
+        updateUI();
+      }
+    });
+
+    audio.addEventListener('play', updateUI);
+    audio.addEventListener('pause', updateUI);
+    audio.addEventListener('ended', function () {
+      if (!userPaused) {
+        audio.currentTime = 0;
+        tryPlay(false);
+      }
+    });
+
+    updateUI();
+    tryPlay(false);
+  }
+
   setupViewportHeight();
   initAnimations();
+  setupBackgroundMusic();
 })();
