@@ -9,7 +9,7 @@
     var isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
     if (!isMobile) return;
 
-    if (CSS && CSS.supports && CSS.supports('height', '100svh')) {
+    if (window.CSS && CSS.supports && CSS.supports('height', '100svh')) {
       document.documentElement.style.setProperty('--viewport-height', '100svh');
       document.documentElement.style.setProperty('--background-height', '100lvh');
     } else {
@@ -64,11 +64,7 @@
     { selector: '.icons-component.instance-7', style: 'fade-right', speed: 1000, intensity: 5, delay: 250, stagger: 125, staggerSelector: ':scope > li' }
   ];
 
-  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   function initAnimations() {
-    if (prefersReducedMotion) return;
-
     var queued = [];
 
     animations.forEach(function (cfg) {
@@ -77,7 +73,9 @@
 
       var effect = effects[cfg.style];
       var normIntensity = ((cfg.intensity / 10) * 1.75) + 0.25;
-      var targets = cfg.staggerSelector ? Array.prototype.slice.call(container.querySelectorAll(cfg.staggerSelector)) : [container];
+      var targets = cfg.staggerSelector
+        ? Array.prototype.slice.call(container.querySelectorAll(cfg.staggerSelector))
+        : [container];
 
       targets.forEach(function (el, idx) {
         effect.rewind(el, normIntensity);
@@ -92,7 +90,7 @@
     });
 
     function playAll() {
-      // Trigger layout reflow before applying transitions
+      // Ensure initial hidden/transformed state is committed before transitioning
       void document.body.offsetHeight;
       queued.forEach(function (item) {
         var origTransition = item.el.style.transition;
@@ -106,25 +104,32 @@
       });
     }
 
-    window.addEventListener('load', function () {
+    var started = false;
+    function startEntrance() {
+      if (started) return;
+      started = true;
+
       setTimeout(function () {
-        $body.classList.remove('is-loading');
-        $body.classList.add('is-playing');
-        playAll();
-        setTimeout(function () {
-          $body.classList.remove('is-playing');
-          $body.classList.add('is-ready');
-        }, 3000);
+        requestAnimationFrame(function () {
+          $body.classList.remove('is-loading');
+          $body.classList.add('is-playing');
+          playAll();
+
+          setTimeout(function () {
+            $body.classList.remove('is-playing');
+            $body.classList.add('is-ready');
+          }, 3000);
+        });
       }, 100);
-    });
+    }
+
+    if (document.readyState === 'complete') {
+      startEntrance();
+    } else {
+      window.addEventListener('load', startEntrance);
+    }
   }
 
   setupViewportHeight();
-
-  if (prefersReducedMotion) {
-    $body.classList.remove('is-loading');
-    $body.classList.add('is-ready');
-  } else {
-    initAnimations();
-  }
+  initAnimations();
 })();
